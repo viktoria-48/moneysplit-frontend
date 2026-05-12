@@ -1,0 +1,133 @@
+<div class="card">
+  <h2>👫 Manage Groups</h2>
+
+  <div *ngIf="successMessage" style="padding: 12px; background: #d4edda; color: #155724; border-radius: 4px; margin-bottom: 16px;">
+    {{ successMessage }}
+  </div>
+
+  <div class="button-row">
+    <button type="button" class="btn" (click)="showAddGroup()">
+      ➕ Create new group
+    </button>
+    <button type="button" class="btn" (click)="showGroups()">
+      📋 See all groups
+    </button>
+  </div>
+
+  <div *ngIf="groupError" class="error-message">
+    <p><strong>⚠️ Groups Error</strong></p>
+    <p>{{ groupError }}</p>
+  </div>
+
+  <div *ngIf="viewMode === 'list' && !groupsLoaded" class="loading">
+    <p>Loading groups...</p>
+  </div>
+
+  <div *ngIf="viewMode === 'add'">
+    <div *ngIf="!usersLoaded" class="loading">
+      <p>Loading users for group assignment...</p>
+    </div>
+
+    <div *ngIf="userError" class="error-message">
+      <p><strong>⚠️ User Load Error</strong></p>
+      <p>{{ userError }}</p>
+    </div>
+
+    <form *ngIf="usersLoaded" (ngSubmit)="addGroup()" class="form-group">
+      <div class="form-group">
+        <label for="groupName">Group Name</label>
+        <input
+          id="groupName"
+          type="text"
+          name="groupName"
+          [(ngModel)]="newGroup.groupName"
+          placeholder="Enter group name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Add Members (optional)</label>
+        <div style="background: #f1f5f9; padding: 12px; border-radius: 4px; max-height: 300px; overflow-y: auto;">
+          <label *ngFor="let user of users; trackBy: trackByUserId" style="display: block; padding: 6px 0;">
+            <input
+              type="checkbox"
+              [checked]="isMemberSelected(user.userId)"
+              (change)="toggleMember(user.userId)"
+            />
+            {{ user.fullName }} (ID: {{ user.userId }})
+          </label>
+        </div>
+        <small>{{ selectedMembers.length }} member(s) selected</small>
+      </div>
+
+      <button type="submit" class="btn">✅ Create Group</button>
+    </form>
+  </div>
+
+  <div *ngIf="viewMode === 'list'" [hidden]="!groupsLoaded">
+    <table class="table" *ngIf="groups.length > 0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Members</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let group of groups; trackBy: trackByGroupId">
+          <td>{{ group.groupId }}</td>
+          <td>{{ group.groupName }}</td>
+          <td>{{ group.memberIds.length || 0 }} member(s)</td>
+          <td>
+            <button
+              type="button"
+              (click)="startEdit(group)"
+              class="btn"
+            >
+              ✏️ Edit
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" *ngIf="groups.length === 0">
+      <div>👫</div>
+      <p>No groups yet. Create one using the button above.</p>
+    </div>
+
+    <div class="edit-panel" *ngIf="editingGroup">
+      <h3>Edit group: {{ editingGroup.groupName }}</h3>
+
+      <div class="form-group">
+        <label for="editGroupName">Group Name</label>
+        <input
+          id="editGroupName"
+          type="text"
+          [(ngModel)]="editingGroup.groupName"
+          name="editGroupName"
+          placeholder="Update group name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Members</label>
+        <div style="background: #f1f5f9; padding: 12px; border-radius: 4px; max-height: 300px; overflow-y: auto;">
+          <p *ngFor="let userId of editingGroup.memberIds; trackBy: (i, id) => id" style="margin: 4px 0;">
+            • {{ getUserName(userId) }} (ID: {{ userId }})
+          </p>
+        </div>
+        <small>{{ editingGroup.memberIds.length || 0 }} member(s)</small>
+      </div>
+
+      <div class="button-row">
+        <button type="button" class="btn" (click)="saveEdit()">💾 Save changes</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelEdit()">✖️ Cancel</button>
+        <button type="button" class="btn btn-danger" (click)="deleteGroup(editingGroup.groupId)">🗑️ Delete Group</button>
+      </div>
+    </div>
+  </div>
+</div>

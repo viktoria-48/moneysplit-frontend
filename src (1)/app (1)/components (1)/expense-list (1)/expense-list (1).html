@@ -1,0 +1,80 @@
+<div class="card">
+  <h2>💰 Expense History</h2>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-message">
+    <p><strong>⚠️ Error Loading Expenses</strong></p>
+    <p>{{ error }}</p>
+    <button (click)="loadExpenses()" class="btn">🔄 Try Again</button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <p>Loading expenses...</p>
+  </div>
+
+  <!-- Table -->
+  <table class="table" *ngIf="!loading && !error && expenses.length > 0">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Group</th>
+        <th>Paid By</th>
+        <th>Title</th>
+        <th>Amount</th>
+        <th>Date</th>
+        <th class="text-center">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let expense of expenses">
+        
+        <!-- ID -->
+        <td>{{ expense.expenseId }}</td>
+
+        <!-- Group (future-ready for names) -->
+        <td>
+          {{ expense.groupId }}
+        </td>
+
+        <!-- Paid By (ID + Name) -->
+        <td>
+          <strong>{{ getUserName(expense.paidBy) }}</strong>
+          <span class="muted">(#{{ expense.paidBy }})</span>
+        </td>
+
+        <!-- Title -->
+        <td>{{ expense.title }}</td>
+
+        <!-- Amount -->
+        <td>
+          ${{ expense.amount | number:'1.2-2' }}
+        </td>
+
+        <!-- Date -->
+        <td>
+          {{ expense.expenseDate | date:'mediumDate' }}
+        </td>
+
+        <!-- Actions -->
+        <td class="text-center">
+          <button
+            type="button"
+            (click)="deleteExpense(expense.expenseId)"
+            class="btn btn-danger"
+          >
+            🗑️ Delete
+          </button>
+        </td>
+
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && !error && expenses.length === 0">
+    <div>💸</div>
+    <p>No expenses recorded yet. Add your first expense!</p>
+  </div>
+</div>

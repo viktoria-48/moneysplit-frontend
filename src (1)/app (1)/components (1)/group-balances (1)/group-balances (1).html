@@ -1,0 +1,54 @@
+<div class="card">
+  <h2>⚖️ Group Balances</h2>
+
+  <form (ngSubmit)="loadBalances()" class="form-group">
+
+    <!-- GROUP DROPDOWN -->
+    <div class="form-group">
+      <label for="group">Select Group</label>
+      <select
+        id="group"
+        name="group"
+        [(ngModel)]="selectedGroupId"
+        required
+      >
+        <option [value]="0" disabled selected>Select a group</option>
+
+        <option *ngFor="let group of groups" [value]="group.groupId">
+          {{ group.groupName }} (ID: {{ group.groupId }})
+        </option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn">🔍 Load Balances</button>
+  </form>
+
+  <!-- TABLE -->
+  <table class="table" *ngIf="balances.length > 0">
+    <thead>
+      <tr>
+        <th>Who Owes</th>
+        <th>Who Should Receive</th>
+        <th>Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let balance of balances">
+        <td>{{ balance.fromUserName }}</td>
+        <td>{{ balance.toUserName }}</td>
+        <td>${{ balance.amount | number:'1.2-2' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EMPTY STATES -->
+  <div class="empty-state" *ngIf="balances.length === 0 && hasLoaded">
+    <div>✅</div>
+    <p>This group is already settled up!</p>
+  </div>
+
+  <div class="empty-state" *ngIf="balances.length === 0 && !hasLoaded">
+    <div>⚖️</div>
+    <p>Select a group above to check balances.</p>
+  </div>
+</div>

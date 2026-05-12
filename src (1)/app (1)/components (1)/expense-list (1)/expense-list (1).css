@@ -1,0 +1,27 @@
+.loading {
+  text-align: center;
+  padding: 2rem;
+  color: #64748b;
+}
+
+.error-message {
+  background-color: #fef2f2;
+  border: 2px solid #fecaca;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: #991b1b;
+}
+
+.error-message p {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+
+.error-message strong {
+  font-weight: 600;
+}
+
+.error-message .btn {
+  margin-top: 1rem;
+}

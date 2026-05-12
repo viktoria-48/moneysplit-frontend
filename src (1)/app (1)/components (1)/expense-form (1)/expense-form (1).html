@@ -1,0 +1,101 @@
+<div class="card">
+  <h2>➕ Add New Expense</h2>
+
+  <div *ngIf="!usersLoaded" class="loading">
+    <p>Loading users for expense...</p>
+  </div>
+
+  <div *ngIf="userError" class="error-message">
+    <p><strong>⚠️ User Error</strong></p>
+    <p>{{ userError }}</p>
+  </div>
+
+  <form *ngIf="usersLoaded && !userError" (ngSubmit)="addExpense()">
+
+    <!-- USER SELECT -->
+    <div class="form-group">
+      <label for="paidBy">Paid By</label>
+      <select
+        id="paidBy"
+        name="paidBy"
+        [(ngModel)]="expense.paidBy"
+        (ngModelChange)="onPaidByChange()"
+        required
+      >
+        <option [value]="0" disabled selected *ngIf="expense.paidBy === 0">
+          Select a user
+        </option>
+
+        <option *ngFor="let user of users; trackBy: trackByUserId" [value]="user.userId">
+          {{ user.fullName }} (ID: {{ user.userId }})
+        </option>
+      </select>
+    </div>
+
+    <!-- GROUP SELECT (NEW FIX) -->
+    <div class="form-group" *ngIf="selectedUserGroups.length > 0">
+      <label for="group">Select Group</label>
+      <select
+        id="group"
+        name="group"
+        [(ngModel)]="selectedGroupId"
+        (ngModelChange)="onGroupChange()"
+        required
+      >
+        <option [value]="0" disabled selected>Select a group</option>
+
+        <option *ngFor="let groupId of selectedUserGroups" [value]="groupId">
+          Group ID: {{ groupId }}
+        </option>
+      </select>
+    </div>
+
+    <!-- PARTICIPANTS -->
+    <div class="form-group" *ngIf="groupParticipants.length > 0">
+      <label>Participants:</label>
+      <ul>
+        <li *ngFor="let participant of groupParticipants; trackBy: trackByParticipantId">
+          {{ participant.fullName }} (ID: {{ participant.userId }})
+        </li>
+      </ul>
+    </div>
+
+    <!-- TITLE -->
+    <div class="form-group">
+      <label for="title">Expense Title</label>
+      <input
+        id="title"
+        type="text"
+        name="title"
+        [(ngModel)]="expense.title"
+        placeholder="e.g., Dinner at restaurant"
+        required
+      />
+    </div>
+
+    <!-- AMOUNT -->
+    <div class="form-group">
+      <label for="amount">Amount ($)</label>
+      <input
+        id="amount"
+        type="number"
+        name="amount"
+        [(ngModel)]="expense.amount"
+        placeholder="0.00"
+        step="0.01"
+        min="0"
+        required
+      />
+    </div>
+
+    <!-- SUBMIT -->
+    <button
+      type="submit"
+      class="btn"
+      [disabled]="!selectedGroupId || expense.paidBy <= 0"
+    >
+      💰 Add Expense
+    </button>
+
+  </form>
+</div>
